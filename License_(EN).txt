@@ -1,0 +1,53 @@
+﻿NOKHBE PROPRIETARY SOFTWARE LICENSE (English)
+Version 1.0
+Copyright (c) 2026 Abolfazl Fazeli & Ahmadreza Esmaili
+All Rights Reserved.
+1. OWNERSHIP
+All intellectual property rights, including but not limited to the source code, object code, user interface, graphics, artwork, logos, sounds, documentation, game mechanics, and all related materials of the software known as "Nokhbe" are the exclusive property of Abolfazl Fazeli & Ahmadreza Esmaili.
+This software is protected under the laws of the Islamic Republic of Iran, including the Law on the Protection of Computer Software Creators (2000), copyright principles, intellectual property regulations, and applicable international legal principles.
+2. LICENSE GRANT
+A limited, non-exclusive, non-transferable, and revocable license is granted solely for personal use of the software.
+No ownership rights are transferred under this license.
+3. RESTRICTIONS
+Without prior written permission from the copyright holder, the following actions are strictly prohibited:
+3.1 Copying and Distribution
+* Copying all or part of the software.
+* Redistributing the software.
+* Selling or transferring the software.
+3.2 Modification and Derivative Works
+* Modifying the source code.
+* Creating derivative works.
+* Forking the project for public release.
+* Repackaging or rebranding the software.
+3.3 Commercial Use
+* Commercial exploitation of the software.
+* Selling modified or unmodified versions.
+* Using any part of the software in commercial products or services.
+3.4 Removal of Ownership Notices
+* Removing copyright notices.
+* Removing author information.
+* Removing or modifying this license file.
+3.5 Reverse Engineering
+To the maximum extent permitted by applicable law, reverse engineering, decompilation, disassembly, or reconstruction of the software is prohibited without prior written permission from the copyright holder.
+4. TRADEMARKS
+The names:
+"Nokhbe" "نخبه"
+and any associated logos, icons, branding elements, or visual identities are the exclusive property of Abolfazl Fazeli & Ahmadreza Esmaili.
+Unauthorized use is prohibited.
+5. NO WARRANTY
+The software is provided "AS IS" without any warranties, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement.
+The authors does not guarantee uninterrupted operation or error-free performance.
+6. LIMITATION OF LIABILITY
+Under no circumstances shall the author be liable for any direct, indirect, incidental, consequential, or special damages arising from the use of or inability to use the software.
+7. TERMINATION
+Any violation of this license automatically terminates the user's rights under this license.
+Upon termination, all copies of the software in the user's possession must be deleted or destroyed.
+8. GOVERNING LAW
+This license shall be governed by and interpreted in accordance with the laws of the Islamic Republic of Iran.
+Any disputes arising under this license shall be subject to the jurisdiction of the competent courts and authorities of the Islamic Republic of Iran.
+AUTHORS
+Abolfazl Fazeli & Ahmadreza Esmaili
+COPYRIGHT NOTICE
+Copyright (c) 2026 Abolfazl Fazeli & Ahmadreza Esmaili
+All Rights Reserved.
+Unauthorized copying, modification, distribution, reverse engineering, or commercial use of this software is strictly prohibited without prior written permission from the copyright holder.
