@@ -1,9 +1,9 @@
 ﻿NOKHBE PROPRIETARY SOFTWARE LICENSE (English)
 Version 1.0
-Copyright (c) 2026 Abolfazl Fazeli & Ahmadreza Esmaili
+Copyright (c) 2026 Abolfazl Fazeli & Ahmadreza Esmaeili
 All Rights Reserved.
 1. OWNERSHIP
-All intellectual property rights, including but not limited to the source code, object code, user interface, graphics, artwork, logos, sounds, documentation, game mechanics, and all related materials of the software known as "Nokhbe" are the exclusive property of Abolfazl Fazeli & Ahmadreza Esmaili.
+All intellectual property rights, including but not limited to the source code, object code, user interface, graphics, artwork, logos, sounds, documentation, game mechanics, and all related materials of the software known as "Nokhbe" are the exclusive property of Abolfazl Fazeli & Ahmadreza Esmaeili.
 This software is protected under the laws of the Islamic Republic of Iran, including the Law on the Protection of Computer Software Creators (2000), copyright principles, intellectual property regulations, and applicable international legal principles.
 2. LICENSE GRANT
 A limited, non-exclusive, non-transferable, and revocable license is granted solely for personal use of the software.
@@ -32,7 +32,7 @@ To the maximum extent permitted by applicable law, reverse engineering, decompil
 4. TRADEMARKS
 The names:
 "Nokhbe" "نخبه"
-and any associated logos, icons, branding elements, or visual identities are the exclusive property of Abolfazl Fazeli & Ahmadreza Esmaili.
+and any associated logos, icons, branding elements, or visual identities are the exclusive property of Abolfazl Fazeli & Ahmadreza Esmaeili.
 Unauthorized use is prohibited.
 5. NO WARRANTY
 The software is provided "AS IS" without any warranties, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement.
@@ -46,8 +46,8 @@ Upon termination, all copies of the software in the user's possession must be de
 This license shall be governed by and interpreted in accordance with the laws of the Islamic Republic of Iran.
 Any disputes arising under this license shall be subject to the jurisdiction of the competent courts and authorities of the Islamic Republic of Iran.
 AUTHORS
-Abolfazl Fazeli & Ahmadreza Esmaili
+Abolfazl Fazeli & Ahmadreza Esmaeili
 COPYRIGHT NOTICE
-Copyright (c) 2026 Abolfazl Fazeli & Ahmadreza Esmaili
+Copyright (c) 2026 Abolfazl Fazeli & Ahmadreza Esmaeili
 All Rights Reserved.
 Unauthorized copying, modification, distribution, reverse engineering, or commercial use of this software is strictly prohibited without prior written permission from the copyright holder.
