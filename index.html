@@ -6,24 +6,16 @@
     <title>Nokhbe - Speed Math Game</title>
     <style>
         :root {
-            --bg: #1a1a2e;
-            --card-bg: #f8f9fa;
-            --text-dark: #1a1a2e;
-            --green: #22c55e;
-            --red: #ef4444;
-            --gold: #f59e0b;
-            --blue-accent: #6366f1;
-            --shadow-card: 0 20px 60px rgba(0,0,0,0.4);
-            --shadow-btn: 0 8px 25px rgba(0,0,0,0.3);
+            --bg: #1a1a2e; --card-bg: #f8f9fa; --text-dark: #1a1a2e;
+            --green: #22c55e; --red: #ef4444; --gold: #f59e0b; --blue-accent: #6366f1;
+            --shadow-card: 0 20px 60px rgba(0,0,0,0.4); --shadow-btn: 0 8px 25px rgba(0,0,0,0.3);
         }
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
             background: radial-gradient(circle at 30% 20%, #16213e, #0f0f1a 70%);
-            min-height:100vh;
-            display:flex; align-items:center; justify-content:center;
-            user-select:none;
-            -webkit-tap-highlight-color:transparent;
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            user-select:none; -webkit-tap-highlight-color:transparent;
             padding:16px; overflow-x:hidden; position:relative;
         }
         body::before {
@@ -44,6 +36,7 @@
         .restart-fab { left:20px; } .leaderboard-fab { left:80px; } .settings-fab { left:140px; } .sidebar-toggle { right:20px; }
         .restart-fab:hover, .leaderboard-fab:hover, .settings-fab:hover, .sidebar-toggle:hover { background:rgba(255,255,255,0.2); transform:scale(1.1); }
 
+        /* Settings overlay unchanged */
         .settings-overlay {
             position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(8px);
             z-index:100; display:none; align-items:center; justify-content:center;
@@ -81,6 +74,7 @@
         }
         .lang-btns button.active { background:#6366f1; border-color:#818cf8; color:white; }
 
+        /* Sidebar (stats) unchanged */
         .sidebar {
             position:fixed; top:0; right:-320px; width:300px; height:100%; background:#1e1e35;
             backdrop-filter:blur(15px); border-left:1px solid rgba(255,255,255,0.1); z-index:100;
@@ -156,12 +150,46 @@
         .ripple-effect { position:absolute; border-radius:50%; background:rgba(255,255,255,0.4); transform:scale(0); animation:ripple 0.6s ease-out; pointer-events:none; }
         @keyframes ripple { to { transform:scale(4); opacity:0; } }
 
-        .powerups-row { width:100%; display:flex; gap:10px; }
-        .powerup-btn { flex:1; padding:12px 6px; font-weight:700; border:none; border-radius:18px; cursor:pointer; background: #374151; color:#e5e7eb; transition: all 0.2s ease; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:0.9rem; letter-spacing:0.3px; box-shadow:0 4px 15px rgba(0,0,0,0.3); position:relative; overflow:hidden; }
-        .powerup-btn:hover:not(:disabled) { background: #4b5563; box-shadow:0 0 15px rgba(255,255,255,0.2); transform: translateY(-2px); }
-        .powerup-btn:active:not(:disabled) { transform: scale(0.95); box-shadow:0 2px 10px rgba(0,0,0,0.3); }
-        .powerup-btn:disabled { opacity:0.5; filter:grayscale(40%); pointer-events:none; background:#2d3340; }
-        .powerup-btn .powerup-icon { font-size:1.6rem; } .powerup-btn .powerup-label { font-size:0.75rem; opacity:0.9; } .powerup-btn .powerup-count { font-size:0.8rem; font-weight:900; color:#fbbf24; }
+        .mystery-circle {
+            position: absolute; top: -10px; left: 50%; transform: translate(-50%, -120%);
+            width: 80px; height: 80px; border-radius: 50%;
+            background: radial-gradient(circle, #ffd700, #ff8c00);
+            display: none; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 900; color: #000;
+            box-shadow: 0 0 25px rgba(255,215,0,0.9);
+            animation: floatCircle 2s ease-in-out infinite;
+            z-index: 20; pointer-events: none; transition: opacity 0.5s, transform 0.5s;
+        }
+        @keyframes floatCircle {
+            0% { transform: translate(-50%, -120%) translateY(0); }
+            50% { transform: translate(-50%, -120%) translateY(-12px); }
+            100% { transform: translate(-50%, -120%) translateY(0); }
+        }
+        .mystery-circle.wrong {
+            background: radial-gradient(circle, #ff4444, #cc0000);
+            animation: shake 0.5s ease-out, fadeOut 1s forwards;
+        }
+        @keyframes fadeOut { to { opacity:0; transform: translate(-50%, -120%) scale(0.5); } }
+
+        /* Active power‑up indicators */
+        .active-powerups { display: flex; justify-content: center; gap: 8px; margin: 4px 0; flex-wrap: wrap; }
+        .powerup-indicator {
+            padding: 6px 12px; border-radius: 20px;
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(5px);
+            font-size: 0.8rem; font-weight: 700; color: #fde68a;
+            display: flex; align-items: center; gap: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .powerup-indicator.deactivated {
+            background: rgba(239,68,68,0.35);
+            animation: deactivatePulse 0.6s ease;
+        }
+        @keyframes deactivatePulse {
+            0% { background: rgba(239,68,68,0.8); }
+            100% { background: rgba(239,68,68,0.35); }
+        }
+        .powerup-indicator .timer { color: #fbbf24; }
 
         .skip-btn { width:100%; padding:14px 20px; font-weight:800; border:none; border-radius:20px; cursor:pointer; background: linear-gradient(135deg, #6b7280, #4b5563); color:white; font-size:1.1rem; letter-spacing:1px; box-shadow:0 6px 20px rgba(0,0,0,0.4); transition: all 0.2s; display:flex; align-items:center; justify-content:center; gap:8px; }
         .skip-btn:hover:not(:disabled) { background: linear-gradient(135deg, #9ca3af, #6b7280); box-shadow:0 10px 30px rgba(255,255,255,0.2); transform:translateY(-2px); }
@@ -201,7 +229,7 @@
         @media (max-width:420px) {
             .equation-text { font-size:2rem; } .game-btn { font-size:2rem; padding:16px 10px; min-height:66px; }
             .overlay-card { padding:24px 18px; } .overlay-card h2 { font-size:1.6rem; } .big-score { font-size:3.8rem; }
-            .powerup-btn { padding:10px 4px; } .powerup-btn .powerup-icon { font-size:1.3rem; } .sidebar { width:260px; }
+            .sidebar { width:260px; } .mystery-circle { width:60px; height:60px; font-size:1.5rem; }
         }
     </style>
 </head>
@@ -211,6 +239,7 @@
     <div class="settings-fab" id="settingsButton" title="Settings">⚙️</div>
     <div class="sidebar-toggle" id="sidebarToggle" title="Stats">📊</div>
 
+    <!-- Settings overlay unchanged -->
     <div class="settings-overlay" id="settingsOverlay">
         <div class="settings-card">
             <h2 data-lang="settingsTitle">⚙️ Settings</h2>
@@ -237,6 +266,7 @@
         </div>
     </div>
 
+    <!-- Sidebar unchanged -->
     <div class="sidebar" id="sidebar">
         <button class="sidebar-close" id="sidebarClose">✕</button>
         <h2 data-lang="statsTitle">📈 Your Stats</h2>
@@ -251,6 +281,8 @@
             <div class="info-pill timer-pill" id="timerDisplay"><span class="pill-icon">⏱</span><span class="pill-value" id="timerValue">1:45</span></div>
             <div class="info-pill best-pill" id="bestDisplay"><span class="pill-icon">🏆</span><span class="pill-value" id="bestValue">0</span></div>
         </div>
+        <div class="mystery-circle" id="mysteryCircle">?</div>
+        <div class="active-powerups" id="activePowerupsContainer"></div>
         <div class="equation-window" id="equationWindow">
             <div class="streak-badge" id="streakBadge"><span class="streak-icon">🔥</span><span id="streakNumber">0</span></div>
             <span class="equation-text" id="equationText">12 + 7 = 19</span>
@@ -260,17 +292,13 @@
             <button class="game-btn btn-check" id="btnCheck" disabled>✓</button>
             <button class="game-btn btn-x" id="btnX" disabled>✗</button>
         </div>
-        <div class="powerups-row" id="powerupsRow">
-            <button class="powerup-btn" id="btnSlow"><span class="powerup-icon">🐢</span><span class="powerup-label" data-lang="slowLabel">Slow</span><span class="powerup-count" id="slowCount"></span></button>
-            <button class="powerup-btn" id="btnFreeze"><span class="powerup-icon">❄️</span><span class="powerup-label" data-lang="freezeLabel">Freeze</span><span class="powerup-count" id="freezeCount"></span></button>
-            <button class="powerup-btn" id="btnDouble"><span class="powerup-icon">✨</span><span class="powerup-label" data-lang="doubleLabel">x2 Score</span><span class="powerup-count" id="doubleCount"></span></button>
-        </div>
         <div id="skipRow" style="display:none; width:100%;">
             <button class="skip-btn" id="btnSkip"><span>⏭</span> <span data-lang="skipLabel">Skip</span> <span id="skipCount">3 left</span></button>
         </div>
-        <div class="ad-banner" id="gameAdBanner"><span class="ad-text"></span><span class="ad-badge">AD</span></div>
+        <div class="ad-banner" id="gameAdBanner"><span class="ad-text"></span><span class="ad-badge">تبلیغ</span></div>
     </div>
 
+    <!-- Overlays unchanged -->
     <div class="overlay" id="startOverlay">
         <div class="overlay-card">
             <h2>🧮 Nokhbe</h2>
@@ -282,7 +310,7 @@
                 <button class="diff-btn-main active" data-diff="normal" data-lang="diffNormal">Normal</button>
                 <button class="diff-btn-main" data-diff="hard" data-lang="diffHard">Hard</button>
             </div>
-            <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:8px;" id="difficultyDescription">Normal: 1:45, triple every 10th, power-ups, -1 point</p>
+            <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:8px;" id="difficultyDescription">Normal: 1:45, triple every 10 consecutive correct, power-ups, -1 point</p>
             <button class="btn-start" id="btnStart" data-lang="startGameBtn">▶ Start Game</button>
             <p style="color:#64748b;font-size:0.75rem;margin-top:12px;"><span data-lang="bestScoreLabel">Best Score</span>: <span id="startBestValue">0</span></p>
         </div>
@@ -300,7 +328,7 @@
                 <div class="stat-item"><div class="stat-value" id="finalTier">Bronze 0</div><div class="stat-label" data-lang="achievementLabel">Achievement</div></div>
             </div>
             <button class="share-btn" id="shareGameBtn" data-lang="shareResult">📤 Share Result</button>
-            <div class="ad-banner" id="gameOverAdBanner" style="margin-bottom:12px;"><span class="ad-text"></span><span class="ad-badge">AD</span></div>
+            <div class="ad-banner" id="gameOverAdBanner" style="margin-bottom:12px;"><span class="ad-text"></span><span class="ad-badge">تبلیغ</span></div>
             <button class="btn-start" id="btnRestart" data-lang="playAgain">🔄 Play Again</button>
         </div>
     </div>
@@ -315,135 +343,65 @@
 
     <script>
         (function() {
-            const AD_TEXT = "🚀 Play Nokhbe daily – boost your brain speed!";
+            const AD_TEXT = "اقامتگاه های مهر و ماه ، پذیرای شماست | تلفن : 09111466854";
 
-            // ---------- LANGUAGE SYSTEM ----------
             const LANG = {
                 en: {
-                    settingsTitle: "⚙️ Settings",
-                    playerNameLabel: "Player Name",
-                    difficultyLabel: "Difficulty",
-                    diffEasy: "Easy",
-                    diffNormal: "Normal",
-                    diffHard: "Hard",
-                    languageLabel: "Language",
-                    saveSettings: "💾 Save & Apply",
-                    statsTitle: "📈 Your Stats",
-                    noGames: "No local games yet.",
-                    resetStats: "🗑 Reset All Local Data",
-                    startSubtitle: "Enter your name to start",
-                    nameError: "Name cannot be empty!",
-                    startGameBtn: "▶ Start Game",
-                    bestScoreLabel: "Best Score",
-                    finalScoreLabel: "Final Score",
-                    nokhbePointLabel: "🔥 Nokhbe Point",
-                    nokhbeFormula: "Accuracy × Peak Streak × Score² × Multiplier",
-                    accuracyLabel: "Accuracy",
-                    peakStreakLabel: "Peak Streak",
-                    achievementLabel: "Achievement",
-                    shareResult: "📤 Share Result",
-                    playAgain: "🔄 Play Again",
-                    leaderboardTitle: "🏆 Local Leaderboard",
-                    closeBtn: "Close",
-                    slowLabel: "Slow",
-                    freezeLabel: "Freeze",
-                    doubleLabel: "x2 Score",
-                    skipLabel: "Skip",
-                    timeUp: "⏰ Time's Up!",
-                    newBest: "🎉 New Best Score!",
-                    multiplier: "Multiplier",
-                    globalAnalysis: "📊 Global Analysis",
-                    gamesPlayed: "Games played",
-                    avgScore: "Average Score",
-                    bestScore: "Best Score",
-                    bestNokhbe: "Best Nokhbe Point",
-                    reactionTime: "⏱ Reaction Time (ms)",
-                    fastestEver: "Fastest ever",
-                    slowestEver: "Slowest ever",
-                    overallAvg: "Overall average"
+                    settingsTitle: "⚙️ Settings", playerNameLabel: "Player Name", difficultyLabel: "Difficulty",
+                    diffEasy: "Easy", diffNormal: "Normal", diffHard: "Hard", languageLabel: "Language",
+                    saveSettings: "💾 Save & Apply", statsTitle: "📈 Your Stats", noGames: "No local games yet.",
+                    resetStats: "🗑 Reset All Local Data", startSubtitle: "Enter your name to start",
+                    nameError: "Name cannot be empty!", startGameBtn: "▶ Start Game", bestScoreLabel: "Best Score",
+                    finalScoreLabel: "Final Score", nokhbePointLabel: "🔥 Nokhbe Point",
+                    nokhbeFormula: "Accuracy × Peak Streak × Score² × Multiplier", accuracyLabel: "Accuracy",
+                    peakStreakLabel: "Peak Streak", achievementLabel: "Achievement", shareResult: "📤 Share Result",
+                    playAgain: "🔄 Play Again", leaderboardTitle: "🏆 Local Leaderboard", closeBtn: "Close",
+                    slowLabel: "Slow", freezeLabel: "Freeze", doubleLabel: "x2 Score", skipLabel: "Skip",
+                    timeUp: "⏰ Time's Up!", newBest: "🎉 New Best Score!", multiplier: "Multiplier",
+                    globalAnalysis: "📊 Global Analysis", gamesPlayed: "Games played", avgScore: "Average Score",
+                    bestScore: "Best Score", bestNokhbe: "Best Nokhbe Point", reactionTime: "⏱ Reaction Time (ms)",
+                    fastestEver: "Fastest ever", slowestEver: "Slowest ever", overallAvg: "Overall average",
+                    powerupMax: "You already have 3 power-ups!", powerupFreeze: "Freeze",
+                    powerupSlow: "Slow", powerupDouble: "Double"
                 },
                 fa: {
-                    settingsTitle: "⚙️ تنظیمات",
-                    playerNameLabel: "نام بازیکن",
-                    difficultyLabel: "سختی",
-                    diffEasy: "آسان",
-                    diffNormal: "متوسط",
-                    diffHard: "سخت",
-                    languageLabel: "زبان",
-                    saveSettings: "💾 ذخیره و اعمال",
-                    statsTitle: "📈 آمار شما",
-                    noGames: "هنوز بازی انجام نشده است.",
-                    resetStats: "🗑 پاک کردن تمام داده‌های محلی",
-                    startSubtitle: "برای شروع نام خود را وارد کنید",
-                    nameError: "نام نمی‌تواند خالی باشد!",
-                    startGameBtn: "▶ شروع بازی",
-                    bestScoreLabel: "بهترین امتیاز",
-                    finalScoreLabel: "امتیاز نهایی",
-                    nokhbePointLabel: "🔥 امتیاز نخبه",
-                    nokhbeFormula: "دقت × بیشینه جواب درست متوالی × امتیاز² × ضریب",
-                    accuracyLabel: "دقت",
-                    peakStreakLabel: "بیشینه جواب درست متوالی",
-                    achievementLabel: "دستاورد",
-                    shareResult: "📤 اشتراک‌گذاری نتیجه",
-                    playAgain: "🔄 بازی دوباره",
-                    leaderboardTitle: "🏆 جدول امتیازات محلی",
-                    closeBtn: "بستن",
-                    slowLabel: "آهسته",
-                    freezeLabel: "توقف زمان",
-                    doubleLabel: "امتیاز ×۲",
-                    skipLabel: "رد کردن",
-                    timeUp: "⏰ زمان تمام شد!",
-                    newBest: "🎉 بهترین امتیاز جدید!",
-                    multiplier: "ضریب",
-                    globalAnalysis: "📊 تحلیل کلی",
-                    gamesPlayed: "بازی‌های انجام شده",
-                    avgScore: "میانگین امتیاز",
-                    bestScore: "بهترین امتیاز",
-                    bestNokhbe: "بهترین امتیاز نخبه",
-                    reactionTime: "⏱ زمان واکنش (میلی‌ثانیه)",
-                    fastestEver: "سریع‌ترین تاکنون",
-                    slowestEver: "کندترین تاکنون",
-                    overallAvg: "میانگین کلی"
+                    settingsTitle: "⚙️ تنظیمات", playerNameLabel: "نام بازیکن", difficultyLabel: "سختی",
+                    diffEasy: "آسان", diffNormal: "متوسط", diffHard: "سخت", languageLabel: "زبان",
+                    saveSettings: "💾 ذخیره و اعمال", statsTitle: "📈 آمار شما", noGames: "هنوز بازی انجام نشده است.",
+                    resetStats: "🗑 پاک کردن تمام داده‌های محلی", startSubtitle: "برای شروع نام خود را وارد کنید",
+                    nameError: "نام نمی‌تواند خالی باشد!", startGameBtn: "▶ شروع بازی", bestScoreLabel: "بهترین امتیاز",
+                    finalScoreLabel: "امتیاز نهایی", nokhbePointLabel: "🔥 نخبه پوینت",
+                    nokhbeFormula: "دقت × بیشینه جواب درست متوالی × امتیاز² × ضریب", accuracyLabel: "دقت",
+                    peakStreakLabel: "بیشینه جواب درست متوالی", achievementLabel: "دستاورد",
+                    shareResult: "📤 اشتراک‌گذاری نتیجه", playAgain: "🔄 بازی دوباره",
+                    leaderboardTitle: "🏆 جدول امتیازات محلی", closeBtn: "بستن", slowLabel: "آهسته",
+                    freezeLabel: "توقف زمان", doubleLabel: "امتیاز ×۲", skipLabel: "رد کردن",
+                    timeUp: "⏰ زمان تمام شد!", newBest: "🎉 بهترین امتیاز جدید!", multiplier: "ضریب",
+                    globalAnalysis: "📊 تحلیل کلی", gamesPlayed: "بازی‌های انجام شده", avgScore: "میانگین امتیاز",
+                    bestScore: "بهترین امتیاز", bestNokhbe: "بهترین امتیاز نخبه", reactionTime: "⏱ زمان واکنش (میلی‌ثانیه)",
+                    fastestEver: "سریع‌ترین تاکنون", slowestEver: "کندترین تاکنون", overallAvg: "میانگین کلی",
+                    powerupMax: "شما در حال حاضر ۳ قابلیت فعال دارید!", powerupFreeze: "توقف",
+                    powerupSlow: "آهسته", powerupDouble: "دو برابر"
                 }
             };
-
             let currentLang = localStorage.getItem('nokhbeLang') || 'en';
             function t(key) { return LANG[currentLang]?.[key] || LANG.en[key] || key; }
-
             function applyLanguage() {
                 document.querySelectorAll('[data-lang]').forEach(el => {
                     const key = el.getAttribute('data-lang');
-                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                        el.placeholder = t(key);
-                    } else {
-                        el.textContent = t(key);
-                    }
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = t(key);
+                    else el.textContent = t(key);
                 });
-                // Update difficulty description (contains dynamic text)
                 updateDifficultyUI();
-                // Rebuild stats sidebar
                 updateStatsSidebar();
-                // Update game over title if shown
                 if (gameOverOverlay.style.display === 'flex') {
-                    const title = (score >= bestScore && score > 0 && totalTaps > 0) ? t('newBest') : t('timeUp');
-                    gameOverTitle.textContent = title;
+                    gameOverTitle.textContent = (score >= bestScore && score > 0 && totalTaps > 0) ? t('newBest') : t('timeUp');
                 }
-                // Update language selector buttons
-                document.querySelectorAll('#langSelector button').forEach(btn => {
-                    btn.classList.toggle('active', btn.dataset.lang === currentLang);
-                });
-                // Update live Nokhbe display (badge text)
+                document.querySelectorAll('#langSelector button').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
                 updateLiveNokhbeDisplay();
             }
+            function setLanguage(lang) { if (lang === currentLang) return; currentLang = lang; localStorage.setItem('nokhbeLang', lang); applyLanguage(); }
 
-            function setLanguage(lang) {
-                if (lang === currentLang) return;
-                currentLang = lang;
-                localStorage.setItem('nokhbeLang', lang);
-                applyLanguage();
-            }
-
-            // ---------- DIFFICULTY SETTINGS ----------
             const DIFFICULTY_SETTINGS = {
                 easy:   { totalTime:120, allowSpecial:false, allowPowerups:false, timePenaltyOnWrong:false, scorePenalty:1, timePenaltySec:0, baseMultiplier:1.0 },
                 normal:{ totalTime:105, allowSpecial:true,  allowPowerups:true,  timePenaltyOnWrong:false, scorePenalty:1, timePenaltySec:0, baseMultiplier:2.0 },
@@ -451,8 +409,7 @@
             };
 
             const $ = id => document.getElementById(id);
-            const btnCheck=$('btnCheck'), btnX=$('btnX'), btnSlow=$('btnSlow'), btnFreeze=$('btnFreeze'), btnDouble=$('btnDouble');
-            const slowCountEl=$('slowCount'), freezeCountEl=$('freezeCount'), doubleCountEl=$('doubleCount'), powerupsRow=$('powerupsRow');
+            const btnCheck=$('btnCheck'), btnX=$('btnX');
             const equationWindow=$('equationWindow'), equationText=$('equationText'), scoreValue=$('scoreValue'), scoreDisplay=$('scoreDisplay');
             const timerValue=$('timerValue'), timerDisplay=$('timerDisplay'), streakBadge=$('streakBadge'), streakNumber=$('streakNumber');
             const bestValue=$('bestValue'), liveNokhbeValue=$('liveNokhbeValue'), difficultyBadge=$('difficultyBadge');
@@ -471,17 +428,24 @@
             const saveSettingsBtn = $('saveSettingsBtn');
             const langSelector = $('langSelector');
             const adTextEls = [ document.querySelector('#gameAdBanner .ad-text'), document.querySelector('#startAdBanner .ad-text'), document.querySelector('#gameOverAdBanner .ad-text') ];
+            const mysteryCircle = $('mysteryCircle');
+            const activePowerupsContainer = $('activePowerupsContainer');
 
             let score, timeLeft, timerInterval, isGameActive, currentEquation, totalTaps, correctTaps, streakCount, peakStreak, bestScore;
             let buttonsEnabled, feedbackTimeout, cooldownActive, streakMilestoneCount;
-            let currentTier = 0;
-            let currentMultiplier = 1.0;
-            let slowActive, slowRemaining, slowUsed, freezeActive, freezeRemaining, freezeUsed, doubleScoreActive, doubleScoreRemaining, doubleUsed;
+            let currentTier = 0, currentMultiplier = 1.0;
             let equationShownTime, reactionTimes=[];
             let gameDifficulty='normal';
-            let skipUses = 0;
             let naturalEnd = false;
             let playerName = localStorage.getItem('nokhbePlayerName') || '';
+
+            // Power‑up state – single active, one deactivated for display
+            let activePower = null;           // { type, remaining, id }
+            let deactivatedPower = null;      // { type, remaining, id } (just for display)
+            let powerUpIdCounter = 0;
+            let freezeActive = false, slowActive = false, doubleScoreRemaining = 0;
+            let skipUses = 0;
+            let pendingTriple = false;
 
             function updateNameUI() {
                 startNameInput.value = playerName;
@@ -509,35 +473,25 @@
                 Array.from(settingsDiffSelector.children).forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 const diff = btn.dataset.diff;
-                if (gameDifficulty !== diff) {
-                    gameDifficulty = diff;
-                    updateDifficultyUI();
-                    if (isGameActive) { endGame(false); startGame(); }
-                }
+                if (gameDifficulty !== diff) { gameDifficulty = diff; updateDifficultyUI(); if (isGameActive) { endGame(false); startGame(); } }
             });
             saveSettingsBtn.addEventListener('click', saveSettings);
             settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) settingsOverlay.classList.remove('show'); });
+            langSelector.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn) setLanguage(btn.dataset.lang); });
 
-            // Language selector
-            langSelector.addEventListener('click', (e) => {
-                const btn = e.target.closest('button');
-                if (!btn) return;
-                setLanguage(btn.dataset.lang);
-            });
-
-            // Audio
             let audioCtx;
             function initAudio() { if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }
-            function playTone(freq,dur,type='sine',vol=0.3,delay=0) { if(!audioCtx) return; try { const now=audioCtx.currentTime+delay; const osc=audioCtx.createOscillator(); const gain=audioCtx.createGain(); osc.type=type; osc.frequency.setValueAtTime(freq,now); gain.gain.setValueAtTime(vol,now); gain.gain.exponentialRampToValueAtTime(0.001,now+dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now+dur); } catch(e){} }
+            function playTone(f,d,t='sine',v=0.3,delay=0) { if(!audioCtx) return; try { const n=audioCtx.currentTime+delay; const o=audioCtx.createOscillator(); const g=audioCtx.createGain(); o.type=t; o.frequency.setValueAtTime(f,n); g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(0.001,n+d); o.connect(g); g.connect(audioCtx.destination); o.start(n); o.stop(n+d); } catch(e){} }
             function playCorrectSound() { initAudio(); playTone(523.25,0.1,'sine',0.25,0); playTone(659.25,0.15,'sine',0.25,0.08); }
             function playIncorrectSound() { initAudio(); playTone(180,0.2,'sawtooth',0.15,0); playTone(150,0.22,'sawtooth',0.12,0.04); }
             function playTimeBonusSound() { initAudio(); playTone(523.25,0.1,'sine',0.2,0); playTone(659.25,0.1,'sine',0.2,0.1); playTone(783.99,0.15,'sine',0.25,0.2); }
             function playAchievementSound() { initAudio(); playTone(392,0.15,'triangle',0.2,0); playTone(523.25,0.15,'triangle',0.2,0.15); playTone(659.25,0.15,'triangle',0.2,0.3); playTone(783.99,0.3,'triangle',0.25,0.45); }
-            function playPowerUpSound(type) { initAudio(); if(type==='slow'){ playTone(200,0.3,'sawtooth',0.1,0); playTone(180,0.5,'sawtooth',0.08,0.1); } else if(type==='freeze'){ playTone(800,0.1,'sine',0.2,0); playTone(1000,0.1,'sine',0.2,0.1); playTone(1200,0.2,'sine',0.15,0.2); } else if(type==='double'){ playTone(440,0.1,'sine',0.3,0); playTone(554.37,0.1,'sine',0.3,0.1); playTone(659.25,0.15,'sine',0.3,0.2); } }
+            function playPowerUpSound(type) { initAudio(); if(type==='freeze'){ playTone(800,0.1,'sine',0.2,0); playTone(1000,0.1,'sine',0.2,0.1); playTone(1200,0.2,'sine',0.15,0.2); } else if(type==='slow'){ playTone(200,0.3,'sawtooth',0.1,0); playTone(180,0.5,'sawtooth',0.08,0.1); } else if(type==='double'){ playTone(440,0.1,'sine',0.3,0); playTone(554.37,0.1,'sine',0.3,0.1); playTone(659.25,0.15,'sine',0.3,0.2); } }
             function playSkipSound() { initAudio(); playTone(300,0.1,'sine',0.2,0); playTone(400,0.1,'sine',0.2,0.05); playTone(500,0.15,'sine',0.15,0.1); }
             function playSpecialEquationSound() { initAudio(); playTone(587.33,0.1,'sine',0.15,0); playTone(783.99,0.1,'sine',0.15,0.07); playTone(987.77,0.15,'sine',0.12,0.14); }
+            function playMysteryActivateSound() { initAudio(); playTone(523.25,0.1,'sine',0.2,0); playTone(659.25,0.1,'sine',0.2,0.1); playTone(783.99,0.15,'sine',0.15,0.2); }
+            function playMysteryFailSound() { initAudio(); playTone(200,0.2,'sawtooth',0.15,0); playTone(150,0.3,'sawtooth',0.12,0.1); }
 
-            // Local storage
             function loadGameHistory() { try{return JSON.parse(localStorage.getItem('nokhbeGameHistory'))||[];} catch(e){return[];} }
             function saveGameHistory(h){ try{localStorage.setItem('nokhbeGameHistory',JSON.stringify(h));} catch(e){} }
             function addGameRecord(r){ let h=loadGameHistory(); h.push(r); if(h.length>20) h.shift(); saveGameHistory(h); }
@@ -547,17 +501,9 @@
                 if(!hist.length){ statsContainer.innerHTML=`<p style="color:#94a3b8;text-align:center;">${t('noGames')}</p>`; statSummaryEl.innerHTML=''; return; }
                 let html='';
                 for(let i=hist.length-1;i>=0;i--){ let g=hist[i], rt=g.reactionTimes||{min:0,max:0,avg:0};
-                    html+=`<div class="stat-entry">
-                        <button class="share-btn-small" data-gameindex="${i}" title="Share this game">📤</button>
-                        <div class="game-number">Game #${i+1} (${g.gameDifficulty})</div>
-                        <span>⭐ Score: ${g.score}</span><span>🎯 ${t('accuracyLabel')}: ${g.accuracy}%</span><span>🔥 ${t('peakStreakLabel')}: ${g.peakStreak}</span>
-                        <span>🌟 ${t('achievementLabel')}: ${g.tier}</span><span>🧠 Nokhbe: ${g.nokhbePoint}</span><span>⏱ ${t('reactionTime')}: ${rt.min} / ${rt.avg} / ${rt.max}</span>
-                    </div>`;
-                }
+                    html+=`<div class="stat-entry"><button class="share-btn-small" data-gameindex="${i}">📤</button><div class="game-number">Game #${i+1} (${g.gameDifficulty})</div><span>⭐ Score: ${g.score}</span><span>🎯 ${t('accuracyLabel')}: ${g.accuracy}%</span><span>🔥 ${t('peakStreakLabel')}: ${g.peakStreak}</span><span>🌟 ${t('achievementLabel')}: ${g.tier}</span><span>🧠 Nokhbe: ${g.nokhbePoint}</span><span>⏱ ${t('reactionTime')}: ${rt.min} / ${rt.avg} / ${rt.max}</span></div>`; }
                 statsContainer.innerHTML=html;
-                document.querySelectorAll('.share-btn-small').forEach(btn => {
-                    btn.addEventListener('click', (e) => { e.stopPropagation(); shareGameRecord(hist[parseInt(btn.dataset.gameindex)]); });
-                });
+                document.querySelectorAll('.share-btn-small').forEach(btn => { btn.addEventListener('click', (e) => { e.stopPropagation(); shareGameRecord(hist[parseInt(btn.dataset.gameindex)]); }); });
                 const total=hist.length, scores=hist.map(g=>g.score), avgScore=Math.round(scores.reduce((a,b)=>a+b,0)/total), maxScore=Math.max(...scores);
                 const bestNokhbe=Math.max(...hist.map(g=>g.nokhbePoint));
                 const allRT=hist.flatMap(g=>{ const rt=g.reactionTimes||{min:0,max:0,avg:0}; return [rt.min,rt.max,rt.avg].filter(v=>v>0); });
@@ -568,41 +514,31 @@
             function saveBestScore(){ try{localStorage.setItem('nokhbeBestScore',bestScore.toString());}catch(e){} }
             function updateBestDisplay(){ bestValue.textContent=bestScore; startBestValue.textContent=bestScore; }
 
-            // Difficulty UI
             function getDifficultySettings(){ return DIFFICULTY_SETTINGS[gameDifficulty]; }
             function updateDifficultyUI(){
                 document.querySelectorAll('#startDifficultySelector .diff-btn-main').forEach(b=>b.classList.toggle('active',b.dataset.diff===gameDifficulty));
                 document.querySelectorAll('#settingsDiffSelector button').forEach(b=>b.classList.toggle('active',b.dataset.diff===gameDifficulty));
                 const s = getDifficultySettings();
-                const desc = gameDifficulty === 'easy' ? t('diffEasy') + ': ' + s.totalTime/60 + ' min, ' + t('skipLabel').toLowerCase() : 
-                             gameDifficulty === 'normal' ? t('diffNormal') + ': 1:45, triple every 10th, power-ups, -1 point' :
-                             t('diffHard') + ': 3 min, only triple equations, skip, -2 points & -2s';
-                difficultyDescription.textContent = desc;
+                difficultyDescription.textContent = gameDifficulty === 'easy' ? t('diffEasy') + ': ' + s.totalTime/60 + ' min, ' + t('skipLabel').toLowerCase() : gameDifficulty === 'normal' ? t('diffNormal') + ': 1:45, triple every 10 consecutive correct, power-ups, -1 point' : t('diffHard') + ': 3 min, only triple equations, skip, -2 points & -2s';
             }
 
-            // Tier system
             function getMaxTier() { return 9; }
             function getTierForCorrect(correct) { return Math.min(Math.floor(correct / 15), getMaxTier()); }
             function getMultiplierForTier(tier) { const base = getDifficultySettings().baseMultiplier; return base + tier * 0.1; }
             function getTierName(tier) {
-                const num = tier;   // tier 0 -> Bronze 0, etc.
-                if (gameDifficulty === 'easy')   return `Bronze ${num}`;
+                const num = tier;
+                if (gameDifficulty === 'easy') return `Bronze ${num}`;
                 if (gameDifficulty === 'normal') return `Silver ${num}`;
                 return `Gold ${num}`;
             }
-            function getTierColorClass() {
-                if (gameDifficulty === 'easy')   return 'bronze';
-                if (gameDifficulty === 'normal') return 'silver';
-                return 'gold';
-            }
+            function getTierColorClass() { if (gameDifficulty === 'easy') return 'bronze'; if (gameDifficulty === 'normal') return 'silver'; return 'gold'; }
             function updateTier() {
                 const newTier = getTierForCorrect(correctTaps);
                 if (newTier > currentTier) {
                     currentTier = newTier;
                     currentMultiplier = getMultiplierForTier(currentTier);
-                    const name = getTierName(currentTier);
-                    difficultyBadge.textContent = name + ' x' + currentMultiplier.toFixed(1);
-                    showAchievementPopup(name, currentMultiplier);
+                    difficultyBadge.textContent = getTierName(currentTier) + ' x' + currentMultiplier.toFixed(1);
+                    showAchievementPopup(getTierName(currentTier), currentMultiplier);
                     playAchievementSound();
                 } else {
                     currentMultiplier = getMultiplierForTier(currentTier);
@@ -610,69 +546,64 @@
                 }
             }
             function showAchievementPopup(tierName, multiplier) {
-                const ov = document.createElement('div');
-                ov.className = 'achievement-overlay';
-                const colorClass = getTierColorClass();
-                ov.innerHTML = `<div class="achievement-popup ${colorClass}">
-                    <div class="achievement-title">🌟 ${tierName}</div>
-                    <div class="achievement-desc">${t('multiplier')}: x${multiplier.toFixed(1)}</div>
-                </div>`;
-                document.body.appendChild(ov);
-                setTimeout(() => ov.remove(), 3000);
+                const ov = document.createElement('div'); ov.className = 'achievement-overlay';
+                ov.innerHTML = `<div class="achievement-popup ${getTierColorClass()}"><div class="achievement-title">🌟 ${tierName}</div><div class="achievement-desc">${t('multiplier')}: x${multiplier.toFixed(1)}</div></div>`;
+                document.body.appendChild(ov); setTimeout(() => ov.remove(), 3000);
             }
 
-            // Equations
+            // ---------- EQUATIONS ----------
             function generateEquation(){
                 const s=getDifficultySettings();
                 if(gameDifficulty==='hard') return generateSpecialEquation(true);
-                if(s.allowSpecial && (totalTaps+1)%10===0) return generateSpecialEquation(false);
+                if(gameDifficulty==='normal' && pendingTriple) {
+                    pendingTriple = false;
+                    return generateSpecialEquation(false);
+                }
                 return generateNormalEquation();
             }
             function generateNormalEquation(){
-                const isAdd=Math.random()<0.5;
-                let x, y, correctAnswer;
-                if(isAdd){ x=randomInt(2,25); y=randomInt(1,20); correctAnswer = x + y; }
-                else { x=randomInt(5,25); y=randomInt(1, x); correctAnswer = x - y; }
-                const op = isAdd ? '+' : '-';
-                const showCorrect = Math.random() < 0.5;
-                let z;
-                if(showCorrect) z = correctAnswer;
-                else { let offset = randomInt(1,5), sign = Math.random()<0.5?-1:1, candidate = correctAnswer + offset*sign;
-                    if(candidate<0) candidate = correctAnswer + offset;
-                    if(candidate===correctAnswer) candidate = correctAnswer + offset + randomInt(1,3);
-                    if(candidate<0) candidate = Math.abs(candidate)+randomInt(1,4);
-                    z = candidate; }
-                return { type:'normal', x, y, operation:op, z, correctAnswer, zIsCorrect: showCorrect };
+                const isAdd=Math.random()<0.5; let x,y,ans;
+                if(isAdd){ x=randomInt(2,25); y=randomInt(1,20); ans=x+y; }
+                else { x=randomInt(5,25); y=randomInt(1,x); ans=x-y; }
+                const op=isAdd?'+':'-', show=Math.random()<0.5; let z;
+                if(show) z=ans; else { let off=randomInt(1,5), sgn=Math.random()<0.5?-1:1, c=ans+off*sgn; if(c<0) c=ans+off; if(c===ans) c=ans+off+randomInt(1,3); if(c<0) c=Math.abs(c)+randomInt(1,4); z=c; }
+                return {type:'normal',x,y,operation:op,z,correctAnswer:ans,zIsCorrect:show};
             }
             function generateSpecialEquation(allowNeg=false){
-                const ops=['+','-']; const op1=ops[Math.floor(Math.random()*2)], op2=ops[Math.floor(Math.random()*2)];
-                let x=randomInt(1,15), y=randomInt(1,15), z=randomInt(1,10), correctAnswer;
-                if(op1==='+') correctAnswer = x + y; else correctAnswer = x - y;
-                if(op2==='+') correctAnswer += z; else correctAnswer -= z;
-                const showCorrect = Math.random()<0.5; let w;
-                if(showCorrect) w = correctAnswer;
-                else { let offset=randomInt(1,4), sign=Math.random()<0.5?-1:1, candidate=correctAnswer+offset*sign;
-                    if(allowNeg){ while(candidate===correctAnswer) candidate = correctAnswer + randomInt(1,4)*(Math.random()<0.5?-1:1); }
-                    else { if(candidate<0) candidate=correctAnswer+offset; if(candidate===correctAnswer) candidate=correctAnswer+offset+randomInt(1,2); if(candidate<0) candidate=Math.abs(candidate)+1; }
-                    w=candidate; }
-                return { type:'special', x, y, z, op1, op2, w, correctAnswer, zIsCorrect: showCorrect };
+                const ops=['+','-']; let op1=ops[Math.floor(Math.random()*2)], op2=ops[Math.floor(Math.random()*2)];
+                let x=randomInt(1,15), y=randomInt(1,15), z=randomInt(1,10), ans;
+                if(op1==='+') ans=x+y; else ans=x-y;
+                if(op2==='+') ans+=z; else ans-=z;
+                const show=Math.random()<0.5; let w;
+                if(show) w=ans; else { let off=randomInt(1,4), sgn=Math.random()<0.5?-1:1, c=ans+off*sgn;
+                    if(allowNeg){ while(c===ans) c=ans+randomInt(1,4)*(Math.random()<0.5?-1:1); }
+                    else { if(c<0) c=ans+off; if(c===ans) c=ans+off+randomInt(1,2); if(c<0) c=Math.abs(c)+1; }
+                    w=c; }
+                return {type:'special',x,y,z,op1,op2,w,correctAnswer:ans,zIsCorrect:show};
             }
             function randomInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
 
             function renderEquation(eq, anim=true){
                 equationWindow.classList.remove('special-glow','hard-glow');
+                mysteryCircle.style.display = 'none';
+                mysteryCircle.classList.remove('wrong');
                 if(eq.type==='normal'){
                     equationText.innerHTML = `<span>${eq.x}</span><span class="operator-highlight"> ${eq.operation} </span><span>${eq.y}</span><span class="equals-highlight"> = </span><span class="z-highlight">${eq.z}</span>`;
                 } else {
-                    const wSign = eq.w < 0 ? '-' : '', wAbs = Math.abs(eq.w);
+                    const wSign = eq.w<0?'-':'', wAbs=Math.abs(eq.w);
                     equationText.innerHTML = `<span>${eq.x}</span><span class="operator-highlight"> ${eq.op1} </span><span>${eq.y}</span><span class="operator-highlight"> ${eq.op2} </span><span>${eq.z}</span><span class="equals-highlight"> = </span><span class="z-highlight">${wSign}${wAbs}</span>`;
                     if(gameDifficulty==='hard') equationWindow.classList.add('hard-glow');
-                    else { equationWindow.classList.add('special-glow'); playSpecialEquationSound(); }
+                    else {
+                        equationWindow.classList.add('special-glow');
+                        playSpecialEquationSound();
+                        mysteryCircle.style.display = 'flex';
+                    }
                 }
                 if(anim){ equationText.classList.remove('pop-in'); void equationText.offsetWidth; equationText.classList.add('pop-in'); }
                 equationWindow.classList.remove('correct-flash','incorrect-flash');
                 equationShownTime = Date.now();
             }
+
             function flashFeedback(isCorrect){
                 if(feedbackTimeout){ clearTimeout(feedbackTimeout); equationWindow.classList.remove('correct-flash','incorrect-flash'); }
                 equationWindow.classList.add(isCorrect?'correct-flash':'incorrect-flash');
@@ -681,30 +612,102 @@
             function updateScoreDisplay(){ scoreValue.textContent=score; scoreDisplay.classList.remove('pulse'); void scoreDisplay.offsetWidth; scoreDisplay.classList.add('pulse'); }
             function updateTimerDisplay(){ const m=Math.floor(timeLeft/60), s=timeLeft%60; timerValue.textContent=`${m}:${s.toString().padStart(2,'0')}`; timerDisplay.classList.remove('warning','danger'); if(timeLeft<=10) timerDisplay.classList.add('danger'); else if(timeLeft<=30) timerDisplay.classList.add('warning'); }
             function updateStreakDisplay(){ if(streakCount>=3){ streakBadge.classList.add('visible'); streakNumber.textContent=streakCount; } else streakBadge.classList.remove('visible'); }
-            function updatePowerUpButtons(){
-                const s=getDifficultySettings();
-                if(gameDifficulty==='hard'){ powerupsRow.style.display='none'; skipRow.style.display='block'; btnSkip.disabled=!isGameActive||skipUses>=3; skipCountEl.textContent=`${3-skipUses} ${t('skipLabel').toLowerCase()}`; return; }
-                skipRow.style.display='none';
-                if(!s.allowPowerups){ powerupsRow.style.display='none'; return; }
-                powerupsRow.style.display='flex';
-                if(slowUsed){ btnSlow.disabled=true; slowCountEl.textContent=slowRemaining>0?`${slowRemaining}s`:'Used'; } else { btnSlow.disabled=!isGameActive; slowCountEl.textContent=''; }
-                if(freezeUsed){ btnFreeze.disabled=true; freezeCountEl.textContent=freezeRemaining>0?`${freezeRemaining}s`:'Used'; } else { btnFreeze.disabled=!isGameActive; freezeCountEl.textContent=''; }
-                if(doubleUsed){ btnDouble.disabled=true; doubleCountEl.textContent=doubleScoreRemaining>0?`${doubleScoreRemaining} eq`:'Used'; } else { btnDouble.disabled=!isGameActive; doubleCountEl.textContent=''; }
-            }
-            function updateLiveNokhbeDisplay(){
-                liveNokhbeValue.textContent=calcNokhbePoint();
-                difficultyBadge.textContent = getTierName(currentTier) + ' x' + currentMultiplier.toFixed(1);
-            }
-            function calcNokhbePoint(){ if(totalTaps===0) return 0; const acc = correctTaps/totalTaps; return Math.round(acc * peakStreak * score * score * currentMultiplier); }
 
-            function activateSlow(){ if(!isGameActive||slowUsed||!getDifficultySettings().allowPowerups) return; slowUsed=true; slowActive=true; slowRemaining=15; playPowerUpSound('slow'); updatePowerUpButtons(); }
-            function activateFreeze(){ if(!isGameActive||freezeUsed||!getDifficultySettings().allowPowerups) return; freezeUsed=true; freezeActive=true; freezeRemaining=15; playPowerUpSound('freeze'); updatePowerUpButtons(); }
-            function activateDouble(){ if(!isGameActive||doubleUsed||!getDifficultySettings().allowPowerups) return; doubleUsed=true; doubleScoreActive=true; doubleScoreRemaining=10; playPowerUpSound('double'); updatePowerUpButtons(); }
-            function activateSkip(){ if(!isGameActive||skipUses>=3||gameDifficulty!=='hard') return; skipUses++; updatePowerUpButtons(); playSkipSound(); currentEquation = generateEquation(); renderEquation(currentEquation, true); cooldownActive = false; }
+            // ---------- NEW POWER‑UP LOGIC ----------
+            function applyPowerEffect(p) {
+                if (p.type === 'freeze') freezeActive = true;
+                else if (p.type === 'slow') slowActive = true;
+                else { doubleScoreRemaining = p.remaining; }
+            }
+            function removePowerEffect(p) {
+                if (p.type === 'freeze') freezeActive = false;
+                else if (p.type === 'slow') slowActive = false;
+                else doubleScoreRemaining = 0;
+            }
 
-            function checkStreakTimeBonus(){ if(streakCount<5) return; const m=Math.floor(streakCount/5); if(m>streakMilestoneCount){ streakMilestoneCount=m; timeLeft+=3; updateTimerDisplay(); showTimeBonusPopup(3); playTimeBonusSound(); } }
-            function showTimeBonusPopup(sec){ const p=document.createElement('div'); p.className='time-bonus-popup'; p.textContent=`+${sec}s`; document.getElementById('topBar').appendChild(p); p.addEventListener('animationend',()=>p.remove()); }
-            function showTimePenaltyPopup(sec){ const p=document.createElement('div'); p.className='time-penalty-popup'; p.textContent=`-${sec}s`; document.getElementById('topBar').appendChild(p); p.addEventListener('animationend',()=>p.remove()); }
+            function addRandomPowerUp() {
+                const types = ['freeze', 'slow', 'double'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                let remaining;
+                if (type === 'freeze') remaining = randomInt(5, 15);
+                else if (type === 'slow') remaining = [10,20,30][Math.floor(Math.random()*3)];
+                else remaining = randomInt(5, 20);
+                const id = powerUpIdCounter++;
+                const newPower = { type, remaining, id };
+
+                // Deactivate current active if exists
+                if (activePower) {
+                    removePowerEffect(activePower);
+                    if (deactivatedPower) deactivatedPower = null; // remove oldest deactivated
+                    deactivatedPower = activePower; // move to deactivated
+                }
+                activePower = newPower;
+                applyPowerEffect(newPower);
+                updatePowerUpUI();
+                playMysteryActivateSound();
+                mysteryCircle.style.display = 'none';
+            }
+
+            function handlePowerExpiry() {
+                if (!activePower) return;
+                removePowerEffect(activePower);
+                activePower = null;
+                // When the active expires, we also clear any deactivated indicator
+                deactivatedPower = null;
+                updatePowerUpUI();
+            }
+
+            function updatePowerUpUI() {
+                activePowerupsContainer.innerHTML = '';
+                // Show deactivated first (if any)
+                if (deactivatedPower) {
+                    const div = document.createElement('div');
+                    div.className = 'powerup-indicator deactivated';
+                    let icon = deactivatedPower.type === 'freeze' ? '❄️' : deactivatedPower.type === 'slow' ? '🐢' : '✨';
+                    div.innerHTML = `${icon} ${t('powerup' + deactivatedPower.type.charAt(0).toUpperCase() + deactivatedPower.type.slice(1))}`;
+                    activePowerupsContainer.appendChild(div);
+                }
+                // Show active
+                if (activePower) {
+                    const div = document.createElement('div');
+                    div.className = 'powerup-indicator';
+                    let icon = activePower.type === 'freeze' ? '❄️' : activePower.type === 'slow' ? '🐢' : '✨';
+                    div.innerHTML = `${icon} ${t('powerup' + activePower.type.charAt(0).toUpperCase() + activePower.type.slice(1))} <span class="timer">${activePower.type==='double' ? activePower.remaining + ' eq' : activePower.remaining + 's'}</span>`;
+                    activePowerupsContainer.appendChild(div);
+                }
+            }
+
+            function processPowerUpAnswer(correct) {
+                if (currentEquation.type !== 'special' || gameDifficulty !== 'normal') return;
+                if (correct) {
+                    addRandomPowerUp();
+                } else {
+                    mysteryCircle.classList.add('wrong');
+                    playMysteryFailSound();
+                    setTimeout(() => { mysteryCircle.style.display = 'none'; }, 1000);
+                }
+            }
+
+            // ---------- TIMER & GAME LOOP ----------
+            function startTimer(){
+                const s=getDifficultySettings(); timeLeft=s.totalTime; updateTimerDisplay(); timerDisplay.classList.remove('warning','danger'); clearInterval(timerInterval);
+                timerInterval=setInterval(()=>{
+                    // Decrease active power-up timer
+                    if (activePower && activePower.type !== 'double') {
+                        activePower.remaining--;
+                        if (activePower.remaining <= 0) {
+                            handlePowerExpiry();
+                        }
+                    }
+                    updatePowerUpUI();
+                    if (freezeActive) { /* no decrement */ }
+                    else { const dec = slowActive ? 0.5 : 1; timeLeft -= dec; }
+                    if (timeLeft < 0) timeLeft = 0;
+                    updateTimerDisplay();
+                    if (timeLeft <= 0) { timeLeft=0; updateTimerDisplay(); endGame(true); }
+                }, 1000);
+            }
+            function stopTimer(){ clearInterval(timerInterval); timerInterval=null; }
 
             function handleAnswer(playerSaysCorrect){
                 if(!isGameActive||!buttonsEnabled||cooldownActive||!currentEquation) return;
@@ -713,49 +716,46 @@
                 const {zIsCorrect}=currentEquation; const isRight=(playerSaysCorrect===zIsCorrect); totalTaps++; const s=getDifficultySettings();
                 if(isRight){
                     let pts = (gameDifficulty!=='hard' && currentEquation.type==='special') ? 3 : 1;
-                    if(doubleScoreRemaining>0) pts*=2;
+                    if (doubleScoreRemaining > 0) { pts *= 2; doubleScoreRemaining--; if (activePower && activePower.type === 'double') activePower.remaining = doubleScoreRemaining; if (doubleScoreRemaining <= 0) { doubleScoreRemaining = 0; if (activePower && activePower.type === 'double') handlePowerExpiry(); } }
                     score+=pts; correctTaps++; streakCount++;
                     if(streakCount>peakStreak) peakStreak=streakCount;
+                    if (streakCount % 10 === 9) pendingTriple = true;
                     playCorrectSound(); flashFeedback(true);
                     checkStreakTimeBonus();
                     updateTier();
+                    processPowerUpAnswer(true);
                 } else {
                     score -= s.scorePenalty;
                     if(s.timePenaltyOnWrong){ timeLeft = Math.max(0, timeLeft - s.timePenaltySec); updateTimerDisplay(); showTimePenaltyPopup(s.timePenaltySec); }
-                    streakCount=0; streakMilestoneCount=0; playIncorrectSound(); flashFeedback(false);
+                    streakCount=0; streakMilestoneCount=0; pendingTriple = false;
+                    playIncorrectSound(); flashFeedback(false);
+                    processPowerUpAnswer(false);
                 }
-                if(doubleScoreRemaining>0){ doubleScoreRemaining--; if(doubleScoreRemaining===0) doubleScoreActive=false; }
-                updateScoreDisplay(); updateStreakDisplay(); updateLiveNokhbeDisplay(); updatePowerUpButtons();
+                updateScoreDisplay(); updateStreakDisplay(); updateLiveNokhbeDisplay(); updatePowerUpUI();
                 currentEquation = generateEquation(); renderEquation(currentEquation, true);
                 if(score>bestScore){ bestScore=score; updateBestDisplay(); saveBestScore(); }
             }
 
-            function startTimer(){
-                const s=getDifficultySettings(); timeLeft=s.totalTime; updateTimerDisplay(); timerDisplay.classList.remove('warning','danger'); clearInterval(timerInterval);
-                timerInterval=setInterval(()=>{
-                    if(freezeRemaining>0){ freezeRemaining--; if(freezeRemaining===0) freezeActive=false; }
-                    else { const dec=slowRemaining>0?0.5:1; timeLeft-=dec; }
-                    if(slowRemaining>0){ slowRemaining--; if(slowRemaining===0) slowActive=false; }
-                    if(timeLeft<0) timeLeft=0; updateTimerDisplay(); updatePowerUpButtons();
-                    if(timeLeft<=0){ timeLeft=0; updateTimerDisplay(); endGame(true); }
-                },1000);
-            }
-            function stopTimer(){ clearInterval(timerInterval); timerInterval=null; }
+            function activateSkip(){ if(!isGameActive||skipUses>=3||gameDifficulty!=='hard') return; skipUses++; skipCountEl.textContent=`${3-skipUses} ${t('skipLabel').toLowerCase()}`; playSkipSound(); currentEquation = generateEquation(); renderEquation(currentEquation, true); cooldownActive = false; }
+
+            function checkStreakTimeBonus(){ if(streakCount<5) return; const m=Math.floor(streakCount/5); if(m>streakMilestoneCount){ streakMilestoneCount=m; timeLeft+=3; updateTimerDisplay(); showTimeBonusPopup(3); playTimeBonusSound(); } }
+            function showTimeBonusPopup(sec){ const p=document.createElement('div'); p.className='time-bonus-popup'; p.textContent=`+${sec}s`; document.getElementById('topBar').appendChild(p); p.addEventListener('animationend',()=>p.remove()); }
+            function showTimePenaltyPopup(sec){ const p=document.createElement('div'); p.className='time-penalty-popup'; p.textContent=`-${sec}s`; document.getElementById('topBar').appendChild(p); p.addEventListener('animationend',()=>p.remove()); }
 
             function startGame(){
                 if(!playerName) { const inputName=startNameInput.value.trim(); if(!inputName){ nameError.style.display='block'; return; } playerName=inputName; localStorage.setItem('nokhbePlayerName',playerName); updateNameUI(); }
                 score=0; totalTaps=0; correctTaps=0; streakCount=0; peakStreak=0; streakMilestoneCount=0;
                 currentTier = 0; currentMultiplier = getDifficultySettings().baseMultiplier;
-                slowActive=false; slowRemaining=0; slowUsed=false; freezeActive=false; freezeRemaining=0; freezeUsed=false;
-                doubleScoreActive=false; doubleScoreRemaining=0; doubleUsed=false; skipUses=0; naturalEnd=false;
-                reactionTimes=[]; equationShownTime=Date.now();
+                activePower = null; deactivatedPower = null; freezeActive=false; slowActive=false; doubleScoreRemaining=0;
+                skipUses=0; naturalEnd=false; reactionTimes=[]; equationShownTime=Date.now(); pendingTriple = false;
                 isGameActive=true; buttonsEnabled=true; cooldownActive=false;
                 if(feedbackTimeout){ clearTimeout(feedbackTimeout); feedbackTimeout=null; }
                 scoreValue.textContent='0'; updateTimerDisplay(); updateStreakDisplay(); updateLiveNokhbeDisplay();
-                updatePowerUpButtons();
+                updatePowerUpUI();
                 equationWindow.classList.remove('correct-flash','incorrect-flash','special-glow','hard-glow');
                 timerDisplay.classList.remove('warning','danger'); streakBadge.classList.remove('visible');
-                currentEquation=generateEquation(); renderEquation(currentEquation, false);
+                mysteryCircle.style.display = 'none';
+                skipRow.style.display = gameDifficulty === 'hard' ? 'block' : 'none';
                 btnCheck.disabled=false; btnX.disabled=false;
                 startOverlay.style.display='none'; gameOverOverlay.style.display='none';
                 updateBestDisplay(); startTimer(); initAudio(); document.activeElement.blur();
@@ -767,8 +767,10 @@
                 if(feedbackTimeout){ clearTimeout(feedbackTimeout); feedbackTimeout=null; }
                 equationWindow.classList.remove('correct-flash','incorrect-flash','special-glow','hard-glow');
                 streakBadge.classList.remove('visible'); timerDisplay.classList.remove('warning','danger');
-                slowActive=false; slowRemaining=0; freezeActive=false; freezeRemaining=0; doubleScoreActive=false; doubleScoreRemaining=0;
-                updatePowerUpButtons();
+                mysteryCircle.style.display = 'none';
+                activePower = null; deactivatedPower = null; freezeActive=false; slowActive=false; doubleScoreRemaining=0;
+                updatePowerUpUI();
+                skipRow.style.display = 'none';
                 if(score>bestScore){ bestScore=score; updateBestDisplay(); saveBestScore(); }
                 if(totalTaps>0 && naturalEnd){
                     let rStats={min:0,max:0,avg:0};
@@ -781,52 +783,35 @@
                 finalScoreEl.textContent=score; finalAccuracyEl.textContent=totalTaps?Math.round((correctTaps/totalTaps)*100)+'%':'0%';
                 finalPeakStreakEl.textContent=peakStreak; finalBestEl.textContent=bestScore;
                 nokhbePointValue.textContent=calcNokhbePoint(); finalTierEl.textContent=getTierName(currentTier);
-                const title = (score>=bestScore&&score>0&&score===bestScore&&totalTaps>0) ? t('newBest') : t('timeUp');
-                gameOverTitle.textContent = title;
+                gameOverTitle.textContent = (score>=bestScore&&score>0&&score===bestScore&&totalTaps>0) ? t('newBest') : t('timeUp');
                 gameOverOverlay.style.display='flex'; updateBestDisplay();
             }
 
+            function calcNokhbePoint(){ if(totalTaps===0) return 0; const acc=correctTaps/totalTaps; return Math.round(acc*peakStreak*score*score*currentMultiplier); }
+            function updateLiveNokhbeDisplay(){ liveNokhbeValue.textContent=calcNokhbePoint(); difficultyBadge.textContent = getTierName(currentTier) + ' x' + currentMultiplier.toFixed(1); }
+
             function loadLocalLeaderboard() { try { return JSON.parse(localStorage.getItem('nokhbeLocalLeaderboard')) || []; } catch(e) { return []; } }
             function saveLocalLeaderboard(data) { try { localStorage.setItem('nokhbeLocalLeaderboard', JSON.stringify(data)); } catch(e) {} }
-            function addScoreToLocalLeaderboard(entry) {
-                const lb = loadLocalLeaderboard();
-                lb.push(entry);
-                lb.sort((a,b) => b.score - a.score);
-                if (lb.length > 20) lb.length = 20;
-                saveLocalLeaderboard(lb);
-            }
+            function addScoreToLocalLeaderboard(entry) { const lb = loadLocalLeaderboard(); lb.push(entry); lb.sort((a,b) => b.score - a.score); if (lb.length > 20) lb.length = 20; saveLocalLeaderboard(lb); }
             function displayLocalLeaderboard() {
                 const lb = loadLocalLeaderboard();
                 if (!lb.length) { localLeaderboardContent.innerHTML = `<p style="color:#94a3b8;">${t('noGames')}</p>`; return; }
-                let html = '<table style="width:100%; text-align:left;">';
-                html += '<tr><th>#</th><th>Player</th><th>Score</th><th>Nokhbe</th><th>Diff</th></tr>';
-                lb.forEach((entry, i) => {
-                    html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><td>${i+1}</td><td>${entry.player}</td><td>${entry.score}</td><td>${entry.nokhbePoint}</td><td>${entry.difficulty}</td></tr>`;
-                });
-                html += '</table>';
-                localLeaderboardContent.innerHTML = html;
+                let html = '<table style="width:100%; text-align:left;"><tr><th>#</th><th>Player</th><th>Score</th><th>Nokhbe</th><th>Diff</th></tr>';
+                lb.forEach((entry, i) => { html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><td>${i+1}</td><td>${entry.player}</td><td>${entry.score}</td><td>${entry.nokhbePoint}</td><td>${entry.difficulty}</td></tr>`; });
+                html += '</table>'; localLeaderboardContent.innerHTML = html;
             }
-
             function shareText(text) { if (navigator.share) { navigator.share({text}).catch(()=>{}); } else { navigator.clipboard.writeText(text).then(() => alert('Copied!')); } }
-            function shareCurrentGame() {
-                const acc = Math.round((correctTaps/totalTaps)*100);
-                shareText(`🧮 Nokhbe - ${gameDifficulty.toUpperCase()} mode\n⭐ Score: ${score}\n🎯 ${t('accuracyLabel')}: ${acc}%\n🔥 ${t('peakStreakLabel')}: ${peakStreak}\n🌟 ${t('achievementLabel')}: ${getTierName(currentTier)}\n🧠 Nokhbe Point: ${calcNokhbePoint()}`);
-            }
-            function shareGameRecord(rec) {
-                shareText(`🧮 Nokhbe - ${rec.gameDifficulty.toUpperCase()} mode\n⭐ Score: ${rec.score}\n🎯 ${t('accuracyLabel')}: ${rec.accuracy}%\n🔥 ${t('peakStreakLabel')}: ${rec.peakStreak}\n🌟 ${t('achievementLabel')}: ${rec.tier}\n🧠 Nokhbe Point: ${rec.nokhbePoint}`);
-            }
+            function shareCurrentGame() { const acc = Math.round((correctTaps/totalTaps)*100); shareText(`🧮 Nokhbe - ${gameDifficulty.toUpperCase()} mode\n⭐ Score: ${score}\n🎯 ${t('accuracyLabel')}: ${acc}%\n🔥 ${t('peakStreakLabel')}: ${peakStreak}\n🌟 ${t('achievementLabel')}: ${getTierName(currentTier)}\n🧠 Nokhbe Point: ${calcNokhbePoint()}`); }
+            function shareGameRecord(rec) { shareText(`🧮 Nokhbe - ${rec.gameDifficulty.toUpperCase()} mode\n⭐ Score: ${rec.score}\n🎯 ${t('accuracyLabel')}: ${rec.accuracy}%\n🔥 ${t('peakStreakLabel')}: ${rec.peakStreak}\n🌟 ${t('achievementLabel')}: ${rec.tier}\n🧠 Nokhbe Point: ${rec.nokhbePoint}`); }
 
             btnCheck.addEventListener('click',()=>handleAnswer(true)); btnX.addEventListener('click',()=>handleAnswer(false));
-            btnSlow.addEventListener('click',activateSlow); btnFreeze.addEventListener('click',activateFreeze); btnDouble.addEventListener('click',activateDouble);
             btnSkip.addEventListener('click',activateSkip); shareGameBtn.addEventListener('click',shareCurrentGame);
-
             document.addEventListener('keydown',e=>{
                 if(!isGameActive||!buttonsEnabled||cooldownActive) return;
                 const key=e.key.toLowerCase();
                 if(['c','arrowleft','a'].includes(key)){ e.preventDefault(); handleAnswer(true); }
                 else if(['x','arrowright','d'].includes(key)){ e.preventDefault(); handleAnswer(false); }
                 else if(key===' '||key==='enter'){ e.preventDefault(); handleAnswer(true); }
-                if(key==='1') activateSlow(); if(key==='2') activateFreeze(); if(key==='3') activateDouble();
                 if(key==='s' && gameDifficulty==='hard') activateSkip();
             });
             btnStart.addEventListener('click',startGame); btnRestart.addEventListener('click',startGame);
@@ -834,26 +819,14 @@
             gameOverOverlay.addEventListener('click',e=>{ if(e.target===gameOverOverlay&&!isGameActive) startGame(); });
             restartButton.addEventListener('click',()=>{ if(isGameActive) endGame(false); startGame(); });
 
-            [btnCheck,btnX].forEach(btn=>{
-                btn.addEventListener('pointerdown',function(e){
-                    if(!buttonsEnabled||cooldownActive) return;
-                    const rect=btn.getBoundingClientRect(), size=Math.max(rect.width,rect.height);
-                    const x=e.clientX-rect.left-size/2, y=e.clientY-rect.top-size/2;
-                    const ripple=document.createElement('span'); ripple.className='ripple-effect';
-                    ripple.style.width=ripple.style.height=size+'px'; ripple.style.left=x+'px'; ripple.style.top=y+'px';
-                    btn.appendChild(ripple); ripple.addEventListener('animationend',()=>ripple.remove());
-                });
-            });
+            [btnCheck,btnX].forEach(btn=>{ btn.addEventListener('pointerdown',function(e){ if(!buttonsEnabled||cooldownActive) return; const rect=btn.getBoundingClientRect(), size=Math.max(rect.width,rect.height); const x=e.clientX-rect.left-size/2, y=e.clientY-rect.top-size/2; const ripple=document.createElement('span'); ripple.className='ripple-effect'; ripple.style.width=ripple.style.height=size+'px'; ripple.style.left=x+'px'; ripple.style.top=y+'px'; btn.appendChild(ripple); ripple.addEventListener('animationend',()=>ripple.remove()); }); });
 
             startDifficultySelector.addEventListener('click',e=>{ const b=e.target.closest('.diff-btn-main'); if(b) { gameDifficulty = b.dataset.diff; updateDifficultyUI(); if(isGameActive){ endGame(false); startGame(); } } });
             resetStatsButton.addEventListener('click',()=>{ if(confirm(t('resetStats')+'?')) resetStats(); });
-
             leaderboardButton.addEventListener('click',()=>{ localLeaderboardOverlay.style.display='flex'; displayLocalLeaderboard(); });
             closeLocalLeaderboard.addEventListener('click',()=>{ localLeaderboardOverlay.style.display='none'; });
-
             sidebarToggle.addEventListener('click',()=>sidebar.classList.add('open'));
             sidebarClose.addEventListener('click',()=>sidebar.classList.remove('open'));
-
             document.addEventListener('touchstart',e=>{ if(e.target.closest('.game-btn')&&e.touches.length>1) e.preventDefault(); },{passive:false});
             document.addEventListener('touchmove',e=>{ if(e.target.closest('.game-btn')&&isGameActive) e.preventDefault(); },{passive:false});
 
@@ -871,8 +844,10 @@
                 currentTier = 0; currentMultiplier = getDifficultySettings().baseMultiplier;
                 liveNokhbeValue.textContent='0';
                 difficultyBadge.textContent = getTierName(0) + ' x' + currentMultiplier.toFixed(1);
-                slowUsed=false;slowRemaining=0;freezeUsed=false;freezeRemaining=0;doubleUsed=false;doubleScoreRemaining=0;
-                updatePowerUpButtons();
+                activePower = null; deactivatedPower = null; freezeActive=false; slowActive=false; doubleScoreRemaining=0;
+                updatePowerUpUI();
+                mysteryCircle.style.display = 'none';
+                skipRow.style.display = 'none';
                 startOverlay.style.display='flex'; gameOverOverlay.style.display='none'; localLeaderboardOverlay.style.display='none';
             }
             init();
